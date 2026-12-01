@@ -1,0 +1,8 @@
+# Scored evaluator deps (plan sec 4): rapidfuzz/apted/lxml as scored.
+# beautifulsoup4: as-run value is 4.15.0 from the Docling scored freeze
+# (pins/locks/docling.txt:10) — the bench uv.lock 4.14.3 was never the scored
+# env, and the runner scores in-process, so the as-run value wins.
+rapidfuzz==3.14.6
+apted==1.0.3
+lxml==6.1.3
+beautifulsoup4==4.15.0

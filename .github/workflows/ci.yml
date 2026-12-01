@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Scope: lint + unit tests on synthetic fixtures + runner --help validation +
+# verify_pins.py --check-env without models. CI must NOT clone the 200-PDF
+# corpus, download Docling/EasyOCR models, install Java, or run any full-200
+# scoring; the venue for that is the README verification run.
+jobs:
+  check:
+    name: Lint and unit tests (no models, no corpus)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv (Python 3.12.10)
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: '0.13.1'
+          python-version: '3.12.10'
+          enable-cache: false
+
+      # Lint gate: every script and test must compile. (Style beyond syntax is
+      # enforced in the source tree the runners are ported from.)
+      - name: Compile all scripts, runners, and tests
+        run: uv run --no-project --python 3.12.10 python -m compileall -q scripts runners tests
+
+      # Synthetic fixtures only: no corpus clone, no models, no Java.
+      - name: Run bootstrap and no-PDF guard tests
+        run: uv run --no-project --python 3.12.10 python -m unittest tests.test_bootstrap tests.test_no_pdfs -v
+
+      # Every entry point must expose its CLI without installed models.
+      - name: Validate runner CLIs without models
+        run: |
+          uv run --no-project --python 3.12.10 python scripts/benchmark_pdftomd.py --help
+          uv run --no-project --python 3.12.10 python scripts/bootstrap_corpus.py --help
+          uv run --no-project --python 3.12.10 python scripts/verify_pins.py --help
+          uv run --no-project --python 3.12.10 python runners/docling.py --help
+          uv run --no-project --python 3.12.10 python runners/liteparse.py --help
+          uv run --no-project --python 3.12.10 python runners/odl_plain.py --help
+          uv run --no-project --python 3.12.10 python runners/odl_hybrid.py --help
+          uv run --no-project --python 3.12.10 python runners/pdf_inspector.py --help
+
+      - name: Verify environment pins without models
+        run: uv run --no-project --python 3.12.10 python scripts/verify_pins.py --check-env

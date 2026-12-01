@@ -1,0 +1,5 @@
+# Scored exacts for the pdf-inspector row (plan sec 4):
+# pdf-inspector v1.25.2 @ ef52f77850b29189048797a48b24862251f54fe7, scored on local Windows 11 CPU.
+# Rust engine (lopdf 0.45, PyO3 bindings) ships inside the wheel; no Python-side models.
+# Optional PP-OCRv6 ONNX weights were NOT used: native `process_pdf` path, no OCR call.
+pdf-inspector==1.25.2

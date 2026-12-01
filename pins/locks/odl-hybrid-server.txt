@@ -1,0 +1,32 @@
+# Hybrid server runtime + EasyOCR transitive closure (frozen, never latest).
+# Consumed only by the odl_hybrid smoke row (see ROWS in
+# benchmark-repro/kaggle-smoke/pkg/pte_smoke_job.py); layer AFTER docling.txt
+# (full freeze) and odl-hybrid-models.txt (engine + easyocr==1.7.2).
+#
+# Server deps: floor of the opendataloader-pdf 2.5.14 [hybrid] extra
+# (upstream uv.lock @215e80f11b23ac55feb8a91a754244ad78dc3069):
+#   fastapi<0.142,>=0.141.1, uvicorn<0.53,>=0.52.4,
+#   python-multipart<0.1,>=0.0.32. Without these, `python -m
+#   opendataloader_pdf.hybrid_server` dies in _check_dependencies() before
+#   binding (v3: exit code 1 at 3.03s).
+# Starlette: fastapi 0.141.1 needs starlette>=0.46.0 (no upper bound);
+#   1.10.0 is the resolver's pick under the docling freeze.
+# EasyOCR transitives: easyocr 1.7.2 declares torch, torchvision>=0.5,
+#   opencv-python-headless, scipy, numpy, Pillow, scikit-image, python-bidi,
+#   PyYAML, Shapely, pyclipper, ninja. All but scikit-image/python-bidi/ninja
+#   are already exact in docling.txt; scikit-image 0.26.0 further needs
+#   imageio/tifffile/lazy-loader (docling-slim 2.141.0 feat-ocr-easyocr wants
+#   easyocr<2.0,>=1.7 and scikit-image>=0.19). Every pin below was verified on
+#   PyPI, and the union (docling + odl-java + odl-hybrid-models + this file +
+#   evaluator) resolves with uv for cp312/linux with zero pin conflicts
+#   (116 packages, all pre-existing pins preserved exactly).
+fastapi==0.141.1
+uvicorn==0.52.4
+python-multipart==0.0.32
+starlette==1.10.0
+scikit-image==0.26.0
+imageio==2.38.2
+tifffile==2026.11.26
+lazy-loader==0.6
+python-bidi==0.6.12
+ninja==1.13.2

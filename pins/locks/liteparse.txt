@@ -1,0 +1,7 @@
+# Scored exacts for the Liteparse row (plan sec 4):
+# liteparse 2.16.0, tag python-v2.16.0, commit 9f17a9d979a82eaeae5ab9e8f23fb160ed5d1b8e,
+# scored on Python 3.12.10, local Windows 11 CPU.
+# Transcribed from current-runs/liteparse/dependencies-freeze.txt (single-pin freeze:
+# Rust core + PyO3 bindings + bundled PDFium chromium/8058 ship in the wheel).
+# No models; text-layer rules; OCR off.
+liteparse==2.16.0

@@ -1,0 +1,17 @@
+# Scored exacts for the OpenDataLoader plain row (plan sec 4):
+# opendataloader-pdf v2.5.14 @215e80f11b23ac55feb8a91a754244ad78dc3069,
+# plain rules mode (table_method=cluster, image_output=off), no models.
+# Plain slice owns the Python wrapper + Java-side pins; the hybrid slice owns
+# the Docling CPU backend server + model pins (see odl-hybrid-models.txt).
+# Python wrapper (pip):
+opendataloader-pdf==2.5.14
+# Java-side pins (shaded CLI jar bundled in the wheel; source POM pins the
+# first two, and wcag-validation + veraPDF parser versions were verified in the
+# installed jar's pom.properties per peers/opendataloader.md:12):
+# wcag-algorithms 1.31.47 (tag v1.31.47, commit 4bd8797abdf3020497b645312a2c8b2bfd25abcd)
+# wcag-validation 1.31.206
+# veraPDF parser 1.31.67
+# JRE: Java 11-compatible core only is recorded upstream; the exact JRE is
+# pinned at verification time and recorded in the run log (plan sec 4). The
+# runner records `java -version` plus the jar's observed pom.properties in
+# results.json under engine/java.
