@@ -4,8 +4,8 @@
 Frozen as-run comparison at the pinned release below -- reproducing this
 benchmark means reproducing this exact version, never a newer release.
 
-Pinned engine: pdf-inspector 1.25.2
-(v1.25.2, commit ef52f77850b29189048797a48b24862251f54fe7).
+Pinned engine: pdf-inspector 1.27.0
+(v1.27.0, commit 2e490045545f842167f2af52331ef55ab77b9819).
 Upstream: https://github.com/firecrawl/pdf-inspector (MIT code).
 
 As-run extraction settings (the scored configuration, encoded here):
@@ -51,8 +51,8 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 ENGINE = "pdf-inspector"
-ENGINE_VERSION = "1.25.2"
-ENGINE_COMMIT = "ef52f77850b29189048797a48b24862251f54fe7"
+ENGINE_VERSION = "1.27.0"
+ENGINE_COMMIT = "2e490045545f842167f2af52331ef55ab77b9819"
 ENGINE_CALL = "process_pdf(str(path)).markdown"
 
 BENCH_ROOT_ENV = "OPENDATALOADER_BENCH_ROOT"

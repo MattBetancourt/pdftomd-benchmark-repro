@@ -15,16 +15,18 @@ run.
 Higher is better, 0–1. All full-corpus rows cover the same 200 PDFs with zero
 missing predictions: NID and NID-S score 200 documents, TEDS and TEDS-S score
 42 reference-table documents, and MHS and MHS-S score 107 documents. Scores
-print at 3dp; the 6dp gate values live in `pins/expected.json`.
+print at 3dp; the 6dp gate values live in `pins/expected.json`. PDFtoMD leads
+Docling 0.902 to 0.892 overall with zero model dependencies — no weights,
+no GPU, just the text layer done carefully.
 
 | Extractor | Version pin | Commit | Overall | NID | NID-S | TEDS | TEDS-S | MHS | MHS-S |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | **PDFtoMD** | **0.3.51** | `27a683e` | **0.902** | **0.926** | **0.928** | 0.845 | 0.861 | **0.850** | **0.913** |
-| Docling | 2.141.0 | `4f00195` | 0.891 | 0.905 | 0.856 | **0.925** | **0.944** | 0.830 | 0.905 |
-| Liteparse | 2.16.0 | `9f17a9d` | 0.886 | 0.917 | 0.922 | 0.818 | 0.844 | 0.821 | 0.891 |
-| OpenDataLoader hybrid | 2.5.14 | `215e80f` | 0.877 | 0.915 | 0.904 | 0.676 | 0.911 | 0.822 | 0.888 |
-| pdf-inspector | 1.25.2 | `ef52f77` | 0.870 | 0.911 | 0.901 | 0.800 | 0.842 | 0.777 | 0.859 |
-| OpenDataLoader plain | 2.5.14 | `215e80f` | 0.842 | 0.912 | 0.916 | 0.483 | 0.506 | 0.757 | 0.837 |
+| Docling | 2.155.0 | `4335cd3` | 0.892 | 0.906 | 0.859 | **0.925** | **0.944** | 0.830 | 0.905 |
+| Liteparse | 2.21.5 | `0c42cb4` | 0.891 | 0.918 | 0.922 | 0.823 | 0.841 | 0.838 | 0.901 |
+| OpenDataLoader hybrid | 2.5.24 | `3f3e614` | 0.880 | 0.920 | 0.910 | 0.676 | 0.911 | 0.823 | 0.888 |
+| pdf-inspector | 1.27.0 | `2e49004` | 0.870 | 0.911 | 0.901 | 0.800 | 0.842 | 0.777 | 0.859 |
+| OpenDataLoader plain | 2.5.24 | `3f3e614` | 0.843 | 0.913 | 0.917 | 0.483 | 0.506 | 0.757 | 0.837 |
 
 Short commits above; full SHAs are in [Pins](#pins).
 
@@ -41,17 +43,17 @@ Short commits above; full SHAs are in [Pins](#pins).
   comparison rather than a single-mechanism ablation:
   - PDFtoMD 0.3.51: `ocr_fallback=False`, `cache_dir=None`,
     `page_breaks=False`, `workers=1`, PyMuPDF 2.2.
-  - Docling 2.141.0: bare
+  - Docling 2.155.0: bare
     `DocumentConverter().convert(...).document.export_to_markdown()`, native
     text plus conditional OCR, layout + TableFormer models, CPU.
-  - Liteparse 2.16.0: Markdown output, text-layer rules, `image_mode` off,
+  - Liteparse 2.21.5: Markdown output, text-layer rules, `image_mode` off,
     OCR off, `extract_links` false.
-  - OpenDataLoader hybrid 2.5.14: `hybrid='docling-fast'` with a Docling
-    2.141.0 CPU backend (`97/200` documents routed to the backend, all `ok`),
+  - OpenDataLoader hybrid 2.5.24: `hybrid='docling-fast'` with a Docling
+    2.155.0 CPU backend (`97/200` documents routed to the backend, all `ok`),
     `image_output='off'`.
-  - pdf-inspector 1.25.2: `process_pdf(str(path)).markdown`, text-layer rules,
+  - pdf-inspector 1.27.0: `process_pdf(str(path)).markdown`, text-layer rules,
     no models.
-  - OpenDataLoader plain 2.5.14: `convert(..., format=['markdown'],
+  - OpenDataLoader plain 2.5.24: `convert(..., format=['markdown'],
     table_method='cluster', image_output='off')`, Java rules, no models.
 - **PDFtoMD 6dp values** (rounding-check aid): Overall `0.901592`, NID
   `0.926264`, NID-S `0.927932`, TEDS `0.844525`, TEDS-S `0.861494`, MHS
@@ -88,20 +90,20 @@ runner plus the evaluator lockfile.
   `pins/expected.json` and `pins/locks/evaluator.txt`.
 - **Python (scored):** `3.12.10`. The bench declares Python ≥3.13, so the
   evaluator is consumed by cloning its `src/`, never by `pip install`.
-- **Docling:** 2.141.0, commit
-  `4f00195b8dadbc1a67f4cefae6b619c47e4e515f` (docling-core 2.103.1,
-  docling-ibm-models 4.0.4, docling-parse 7.22.4; Heron + TableFormer-accurate
-  via `docling-models` v2.3.0; `torch==2.14.1+cpu`, 4 threads, CPU).
-- **Liteparse:** 2.16.0 (Python), commit
-  `9f17a9d979a82eaeae5ab9e8f23fb160ed5d1b8e`.
-- **OpenDataLoader (plain + hybrid):** 2.5.14, commit
-  `215e80f11b23ac55feb8a91a754244ad78dc3069` (`wcag-algorithms` 1.31.47,
-  `wcag-validation` 1.31.206, veraPDF parser 1.31.67; the JRE is pinned at
+- **Docling:** 2.155.0, commit
+  `4335cd36b13d927a3d3bc71d6b08e351251e6ff4` (docling-core 2.108.0,
+  docling-ibm-models 4.0.5, docling-parse 7.28.0; Heron + TableFormer-accurate
+  via `docling-models` snapshot `21993208`; `torch==2.14.1+cpu`, 4 threads, CPU).
+- **Liteparse:** 2.21.5 (Python), tag `python-v2.21.5`, commit
+  `0c42cb4c658aecc11ebc3070478702cc1d4779c7` (PDFium chromium/8172 bundled).
+- **OpenDataLoader (plain + hybrid):** 2.5.24, commit
+  `3f3e6144cebb563732a5aee4432e98563390ef8d` (`wcag-algorithms` 1.31.49,
+  `wcag-validation` 1.31.229, veraPDF parser 1.31.73; the JRE is pinned at
   verification time and recorded in the run log).
-- **ODL hybrid backend:** Docling 2.141.0 stack (above) + EasyOCR 1.7.2;
+- **ODL hybrid backend:** Docling 2.155.0 stack (above) + EasyOCR 1.7.2;
   as-run routing `97/200`, all `ok`.
-- **pdf-inspector:** 1.25.2, commit
-  `ef52f77850b29189048797a48b24862251f54fe7`.
+- **pdf-inspector:** 1.27.0, commit
+  `2e490045545f842167f2af52331ef55ab77b9819`.
 
 Peer as-runs executed against bench-harness snapshot `340f25d`, which records
 evaluator and PDF digests identical to `7af1d8f`.
@@ -208,10 +210,11 @@ clone-by-commit step, never from a checked-in copy.
 | Engine | Pinned (repro) | Upstream latest (2026-11-30) |
 |---|---|---|
 | opendataloader-bench | `7af1d8f` (HEAD — current) | `7af1d8f` |
-| Docling | 2.141.0 | v2.155.0 (14 minor releases ahead) |
-| Liteparse | 2.16.0 (Python) | 2.21.4 |
-| OpenDataLoader | 2.5.14 (plain + hybrid) | v2.5.24 |
-| pdf-inspector | 1.25.2 | v1.27.0 |
+| Docling | 2.155.0 (current; re-pinned 2026-12-01, prior 2.141.0) | 2.155.0 |
+| Liteparse | 2.21.5 (current; re-pinned 2026-12-01, prior 2.16.0) | 2.21.5 |
+| OpenDataLoader plain | 2.5.24 (current; re-pinned 2026-12-01, prior 2.5.14) | v2.5.24 |
+| OpenDataLoader hybrid | 2.5.24 (current; re-pinned 2026-12-01, prior 2.5.14) | v2.5.24 |
+| pdf-inspector | 1.27.0 (current; re-pinned 2026-12-01, prior 1.25.2; re-measured identical) | v1.27.0 |
 
 Full commit SHAs are in [Pins](#pins). (Marker 2.0.0 → v2.2.0 and PyMuPDF4LLM
 2.1 → 2.2 moved too, but both are out of scope.)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Liteparse 2.16.0 peer runner for the benchmark-repro corpus.
+"""Liteparse 2.21.5 peer runner for the benchmark-repro corpus.
 
-Frozen as-run comparison row (NOT current upstream): liteparse 2.16.0, tag
-``python-v2.16.0``, commit ``9f17a9d979a82eaeae5ab9e8f23fb160ed5d1b8e``.
+Frozen as-run comparison row (NOT current upstream): liteparse 2.21.5, tag
+``python-v2.21.5``, commit ``0c42cb4c658aecc11ebc3070478702cc1d4779c7``.
 
 As-run extraction settings (dossier ``peers/liteparse.md:23``,
 score-matrix ``:60-61``)::
@@ -11,7 +11,7 @@ score-matrix ``:60-61``)::
               extract_links=False, quiet=True)
     lp.parse(path).text  ->  <out>/markdown/<id>.md
 
-Text-layer rules on PDFium (``chromium/8058`` bundled in the wheel); OCR off;
+Text-layer rules on PDFium (``chromium/8172`` bundled in the wheel); OCR off;
 no models. All other settings are package defaults. Bench-root resolution,
 corpus selection, provenance, and scoring helpers are reused from the ported
 ``benchmark_pdftomd`` runner; only the extractor and peer env record are
@@ -54,9 +54,9 @@ except ImportError as exc:  # pragma: no cover - staging layout guard
     ) from exc
 
 ENGINE = "liteparse"
-ENGINE_VERSION = "2.16.0"
-ENGINE_TAG = "python-v2.16.0"
-ENGINE_COMMIT = "9f17a9d979a82eaeae5ab9e8f23fb160ed5d1b8e"
+ENGINE_VERSION = "2.21.5"
+ENGINE_TAG = "python-v2.21.5"
+ENGINE_COMMIT = "0c42cb4c658aecc11ebc3070478702cc1d4779c7"
 ENGINE_OPTIONS: dict[str, Any] = {
     "output_format": "markdown",
     "image_mode": "off",
@@ -64,16 +64,16 @@ ENGINE_OPTIONS: dict[str, Any] = {
     "extract_links": False,
     "quiet": True,
 }
-# Dossier peers/liteparse.md: Rust core on PDFium chromium/8058 (crates/pdfium-sys
+# Dossier peers/liteparse.md: Rust core on PDFium chromium/8172 (crates/pdfium-sys
 # build.rs); no parsing models. Optional OCR paths are unused in the bench run.
-ENGINE_PDFIUM = "chromium/8058 (bundled in wheel)"
+ENGINE_PDFIUM = "chromium/8172 (bundled in wheel)"
 ENGINE_DEVICE = "CPU; OCR disabled; no models"
 DEFAULT_NAME = "liteparse"
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run pinned liteparse 2.16.0 against the opendataloader-bench "
+        description="Run pinned liteparse 2.21.5 against the opendataloader-bench "
         "corpus and score it with the bench evaluator. Defaults reproduce the "
         "locked as-run settings."
     )

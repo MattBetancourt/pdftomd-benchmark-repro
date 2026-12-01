@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""OpenDataLoader 2.5.14 hybrid peer runner (ODL + Docling CPU backend).
+"""OpenDataLoader 2.5.24 hybrid peer runner (ODL + Docling CPU backend).
 
 Frozen as-run comparison at the pinned versions below, not a ranking of
 current releases. Reproducing this row means reproducing these exact versions;
 do not substitute newer releases and expect the same numbers.
 
-As-run settings (dossier + score matrix):
+Re-pinned settings 2026-12-01 (ODL 2.5.24 + Docling 2.155.0 CPU backend):
   ODL ``convert(..., format=['markdown'], image_output='off',
   hybrid='docling-fast', quiet=True)`` with ``table_method`` omitted (Java
-  pages get ruled tables only), ``hybrid_mode=auto``, fallback off, timeout 0,
-  chunk size 50, per-document invocation. Backend server
+  pages get ruled tables only), ``hybrid_mode=auto``, fallback off, no wrapper
+  timeout, chunk size 50, per-document invocation. Backend server
   ``python -m opendataloader_pdf.hybrid_server --device cpu`` (Docling CPU
   backend; Heron layout, TableFormer accurate, default EasyOCR 1.7.2 with OCR
   on, full-page off, formula/picture enrichment and heading hierarchy off).
-  As-run routing ``97/200`` documents reached the backend, all ``ok``.
+  Prior-pin routing ``97/200`` documents reached the backend, all ``ok``.
 
 This runner spawns and manages ``hybrid_server`` itself (plan section 8,
 resolution 3): a single command from a fresh clone, unlike the manual
@@ -69,31 +69,32 @@ EXPECTED_DOC_COUNT = 200
 EXPECTED_SCORED_COUNTS = (200, 42, 107)
 DEFAULT_EXPECTED_JSON = REPO_ROOT / "pins" / "expected.json"
 
-# Frozen as-run pins (never latest). Sources: peers/opendataloader.md:12,16-17,22;
+# Re-pinned 2026-12-01 (never latest). Sources: peers/opendataloader.md:12,16-17,22;
 # peers/docling.md:12,20,143,186-191; score-matrix.md:62-63; plan section 4.
-ODL_VERSION = "2.5.14"
-ODL_COMMIT = "215e80f11b23ac55feb8a91a754244ad78dc3069"
-DOCLING_VERSION = "2.141.0"
-DOCLING_COMMIT = "4f00195b8dadbc1a67f4cefae6b619c47e4e515f"
-DOCLING_CORE_VERSION = "2.103.1"
-DOCLING_CORE_COMMIT = "25aaaf4af1c0f2a620716d7d483a34c820133e0e"
-DOCLING_IBM_MODELS_VERSION = "4.0.4"
-DOCLING_IBM_MODELS_COMMIT = "a14d633bc9e80a985dab5d6aad686dace72488ba"
-DOCLING_PARSE_VERSION = "7.22.4"
-DOCLING_PARSE_COMMIT = "f74438433a1905736df7b2cb9a8b571e296483ac"
+ODL_VERSION = "2.5.24"
+ODL_COMMIT = "3f3e6144cebb563732a5aee4432e98563390ef8d"
+DOCLING_VERSION = "2.155.0"
+DOCLING_COMMIT = "4335cd36b13d927a3d3bc71d6b08e351251e6ff4"
+DOCLING_CORE_VERSION = "2.108.0"
+DOCLING_CORE_COMMIT = "5b767924cced614163e893d87612f4f674fc99d6"
+DOCLING_IBM_MODELS_VERSION = "4.0.5"
+DOCLING_IBM_MODELS_COMMIT = "57007cf73aee7b0f923889bc8ab208aef74c66e7"
+DOCLING_PARSE_VERSION = "7.28.0"
+DOCLING_PARSE_COMMIT = "2c1d10652dc294a3028aedc45c96b92c7265dd9d"
 EASYOCR_VERSION = "1.7.2"
 TORCH_VERSION = "2.14.1+cpu"
 PYTHON_SCORED = "3.12.10"
 THREADS_SCORED = 4
 DEVICE_SCORED = "cpu"
 HERON_REVISION = "8f39ad3c0b4c58e9c2d2c84a38465abf757272d8"
-TABLEFORMER_ASSETS_REVISION = "fc0f2d45e2218ea24bce5045f58a389aed16dc23"
+TABLEFORMER_ASSETS_REVISION = "2199320848bb9a8a519d22e4b528185a4f9a6f64"
 TABLEFORMER_VARIANT = "accurate"
-TABLEFORMER_ASSETS_TAG = "docling-models v2.3.0"
+TABLEFORMER_ASSETS_TAG = "docling-models main (v2.3.0 tag still points at fc0f2d45)"
 
-# As-run routing reference (score-matrix.md:62-63): inputs for results.json and
-# the section 5.2 hybrid gate (routed count within +-5 of 97; diffs confined to
-# routed docs). Observed routing is recorded separately at runtime.
+# Prior-pin routing reference (re-pinned 2026-12-01; update if the rerun shifts):
+# inputs for results.json and the section 5.2 hybrid gate (routed count within
+# +-5 of 97; diffs confined to routed docs). Observed routing is recorded
+# separately at runtime.
 AS_RUN_ROUTED_DOCS = 97
 AS_RUN_TOTAL_DOCS = 200
 AS_RUN_ROUTING_STATUS = "ok"
@@ -110,7 +111,8 @@ ODL_PINNED_DEFAULTS: dict[str, Any] = {
     "table_method": None,  # omitted: Java pages get ruled tables only
     "hybrid_mode": "auto",
     "fallback": False,
-    "timeout": 0,
+    # No wrapper timeout (None waits indefinitely; 2.5.18+ raises on 0).
+    "timeout": None,
     "chunk_size": 50,
 }
 
@@ -572,12 +574,13 @@ def _convert_kwargs_for_signature(
 
 
 def _markdown_from_emitted_file(pdf_path: Path, out_dir: Path) -> str:
-    """Read the jar-emitted .md after a None-returning convert() call.
+    """Read the jar-emitted .md for a file-writing convert() call.
 
-    Upstream convert() always returns None (convert_generated.py: ``def
-    convert(...) -> None``, whose ``run_jar(args, quiet)`` return is
-    discarded) and the jar writes ``<stem>.md`` into output_dir for
-    ``--format markdown`` (verified against the pinned 2.5.14 jar).
+    Upstream convert() returns the CLI stdout (convert_generated.py: ``def
+    convert(...) -> str``) while the jar writes ``<stem>.md`` into output_dir
+    for ``--format markdown`` (verified against the pinned 2.5.24 wheel); the
+    emitted file is the prediction. Used when convert() returns None (older
+    return shape) or when stdout carries no Markdown (current shape).
     """
     expected = out_dir / f"{pdf_path.stem}.md"
     if not expected.is_file():
@@ -731,8 +734,9 @@ def extract_markdown(
 ) -> tuple[str, Any]:
     """Convert one PDF via the pinned hybrid call; return (markdown, raw).
 
-    convert() returns None and emits ``<stem>.md`` into output_dir, so pass
-    output_dir explicitly (as odl_plain does) and read the emitted file back.
+    convert() returns the CLI stdout (a folder summary line, not Markdown)
+    and the jar emits ``<stem>.md`` into output_dir, so pass output_dir
+    explicitly (as odl_plain does) and prefer the emitted file back.
     """
     try:
         odl = importlib.import_module("opendataloader_pdf")
@@ -775,6 +779,11 @@ def extract_markdown(
         subprocess.Popen = real_popen
     if result is None:
         return _markdown_from_emitted_file(pdf_path, out_dir), result
+    expected = out_dir / f"{pdf_path.stem}.md"
+    if expected.is_file():
+        # 2.5.21+: convert() returns the CLI stdout while the jar still emits
+        # the prediction file; the file is authoritative, stdout is not Markdown.
+        return expected.read_text(encoding="utf-8"), result
     return _markdown_from_result(result), result
 
 
@@ -885,7 +894,7 @@ def build_results(
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run OpenDataLoader 2.5.14 hybrid (Docling 2.141.0 CPU backend) "
+        description="Run OpenDataLoader 2.5.24 hybrid (Docling 2.155.0 CPU backend) "
         "against the opendataloader-bench corpus. Spawns and manages hybrid_server; "
         "defaults reproduce the frozen as-run config.",
     )
