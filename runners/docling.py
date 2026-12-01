@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Docling 2.141.0 standalone benchmark runner (frozen as-run reproduction).
+"""Docling 2.155.0 standalone benchmark runner (frozen as-run reproduction).
 
 Converts the 200-PDF opendataloader-bench corpus with bare
 ``DocumentConverter().convert(...).document.export_to_markdown()`` defaults,
 scores the predictions with the bench's own evaluator, and writes a results
 JSON recording the full frozen environment next to the scores.
 
-Frozen as-run pins (never latest): docling 2.141.0 (commit ``4f00195b...``),
-docling-core 2.103.1, docling-ibm-models 4.0.4, docling-parse 7.22.4,
-torch 2.14.1+cpu, RapidOCR 3.10.0 present, EasyOCR absent, CPU, 4 threads,
-Python 3.12.10. Model weights: Heron snapshot ``8f39ad3c...`` plus
-docling-models ``fc0f2d45...`` (TableFormer-accurate, docling-models v2.3.0).
+Frozen as-run pins (never latest; re-pinned 2026-12-01): docling 2.155.0
+(commit ``4335cd36...``), docling-core 2.108.0, docling-ibm-models 4.0.5,
+docling-parse 7.28.0, torch 2.14.1+cpu, RapidOCR 3.10.0 present, EasyOCR
+absent, CPU, 4 threads, Python 3.12.10. Model weights: Heron snapshot
+``8f39ad3c...`` plus docling-models ``21993208...`` (TableFormer-accurate;
+file bytes identical to fc0f2d45).
 Full dependency freeze: ``pins/locks/docling.txt``; weight hashes:
 ``pins/locks/docling-models.json``.
 
@@ -29,7 +30,7 @@ records ``models_verified: false``; prefetch the pinned revisions first::
   huggingface-cli download docling-project/docling-layout-heron \\
       --revision 8f39ad3c0b4c58e9c2d2c84a38465abf757272d8
   huggingface-cli download docling-project/docling-models \\
-      --revision fc0f2d45e2218ea24bce5045f58a389aed16dc23
+      --revision 2199320848bb9a8a519d22e4b528185a4f9a6f64
 
 Usage:
   python runners/docling.py --bench-root corpus --out out/docling
@@ -58,14 +59,14 @@ import benchmark_pdftomd as base
 
 RUNNER_NAME = "docling"
 
-DOCLING_VERSION = "2.141.0"
-DOCLING_COMMIT = "4f00195b8dadbc1a67f4cefae6b619c47e4e515f"
-DOCLING_CORE_VERSION = "2.103.1"
-DOCLING_CORE_COMMIT = "25aaaf4af1c0f2a620716d7d483a34c820133e0e"
-DOCLING_IBM_MODELS_VERSION = "4.0.4"
-DOCLING_IBM_MODELS_COMMIT = "a14d633bc9e80a985dab5d6aad686dace72488ba"
-DOCLING_PARSE_VERSION = "7.22.4"
-DOCLING_PARSE_COMMIT = "f74438433a1905736df7b2cb9a8b571e296483ac"
+DOCLING_VERSION = "2.155.0"
+DOCLING_COMMIT = "4335cd36b13d927a3d3bc71d6b08e351251e6ff4"
+DOCLING_CORE_VERSION = "2.108.0"
+DOCLING_CORE_COMMIT = "5b767924cced614163e893d87612f4f674fc99d6"
+DOCLING_IBM_MODELS_VERSION = "4.0.5"
+DOCLING_IBM_MODELS_COMMIT = "57007cf73aee7b0f923889bc8ab208aef74c66e7"
+DOCLING_PARSE_VERSION = "7.28.0"
+DOCLING_PARSE_COMMIT = "2c1d10652dc294a3028aedc45c96b92c7265dd9d"
 TORCH_VERSION = "2.14.1+cpu"
 RAPIDOCR_VERSION = "3.10.0"
 THREADS = 4
@@ -290,7 +291,7 @@ def run_convert_and_evaluate(
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run frozen Docling 2.141.0 against the opendataloader-bench "
+        description="Run frozen Docling 2.155.0 against the opendataloader-bench "
         "corpus and score it with the bench evaluator."
     )
     p.add_argument(

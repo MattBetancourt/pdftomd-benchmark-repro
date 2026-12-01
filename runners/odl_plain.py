@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""OpenDataLoader 2.5.14 plain peer runner (frozen as-run reproduction).
+"""OpenDataLoader 2.5.24 plain peer runner (frozen as-run reproduction).
 
 Extracts the opendataloader-bench corpus with pinned
-``opendataloader-pdf==2.5.14`` (commit ``215e80f1...``) in plain rules mode,
+``opendataloader-pdf==2.5.24`` (commit ``3f3e6144...``) in plain rules mode,
 scores the predictions with the bench's own ``evaluator`` module (no
 reimplemented metrics), and writes a results JSON recording the full
 environment (Java-side versions, JRE, threads) next to the scores.
@@ -59,12 +59,12 @@ base = _load_base()
 
 # Frozen as-run pins (plan sec 4; peers/opendataloader.md:12). Never latest.
 ENGINE = "opendataloader-pdf"
-ENGINE_VERSION = "2.5.14"
-ENGINE_COMMIT = "215e80f11b23ac55feb8a91a754244ad78dc3069"
-WCAG_ALGORITHMS = "1.31.47"
-WCAG_ALGORITHMS_COMMIT = "4bd8797abdf3020497b645312a2c8b2bfd25abcd"
-WCAG_VALIDATION = "1.31.206"
-VERAPDF_PARSER = "1.31.67"
+ENGINE_VERSION = "2.5.24"
+ENGINE_COMMIT = "3f3e6144cebb563732a5aee4432e98563390ef8d"
+WCAG_ALGORITHMS = "1.31.49"
+WCAG_ALGORITHMS_COMMIT = "70903a420135c9cb86c0cd56dfa20825c7835fbc"
+WCAG_VALIDATION = "1.31.229"
+VERAPDF_PARSER = "1.31.73"
 # Java pipeline default; the as-run call passed no threads flag (dossier:21).
 THREADS = "1"
 # Plain mode: Java rules, no models (dossier:17).
@@ -81,7 +81,7 @@ CONVERT_KWARGS: dict[str, Any] = {
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run pinned opendataloader-pdf 2.5.14 (plain rules mode) "
+        description="Run pinned opendataloader-pdf 2.5.24 (plain rules mode) "
         "against the opendataloader-bench corpus and score it with the bench "
         "evaluator. Convert settings are locked to the as-run pins."
     )

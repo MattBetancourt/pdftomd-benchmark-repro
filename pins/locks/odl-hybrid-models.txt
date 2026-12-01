@@ -1,34 +1,35 @@
-# ODL 2.5.14 hybrid backend/model pins (frozen as-run, never latest).
+# ODL 2.5.24 hybrid backend/model pins (2026-12-01 re-pin, never latest).
 # Java pins live in odl-java.txt (plain slice owns that file; not duplicated here).
 # Sources: peers/opendataloader.md:12,16-17,22; peers/docling.md:12,20,143,186-191;
 # score-matrix.md:62-63; plan sec 4 (ODL hybrid backend row).
 #
-# As-run: private Kaggle Linux CPU, Python 3.12.10, torch 2.14.1+cpu, 4 threads,
+# Re-pin: private Kaggle Linux CPU, Python 3.12.10, torch 2.14.1+cpu, 4 threads,
 # device cpu. Server: python -m opendataloader_pdf.hybrid_server --device cpu.
 # Convert: hybrid='docling-fast', format=['markdown'], image_output='off',
-# quiet=True; table_method omitted; hybrid_mode=auto, fallback off, timeout 0,
-# chunk size 50; per-document invocation. Routing 97/200 all ok.
+# quiet=True; table_method omitted; hybrid_mode=auto, fallback off, no wrapper
+# timeout (None: 2.5.18+ raises on timeout=0), chunk size 50; per-document
+# invocation. Prior-pin routing 97/200 all ok (re-pinned if the rerun shifts).
 #
 # ODL engine (context; versioned here, Java deps pinned in odl-java.txt):
-#   opendataloader-pdf 2.5.14 @ 215e80f11b23ac55feb8a91a754244ad78dc3069
-# Docling backend commits:
-#   docling 2.141.0 @ 4f00195b8dadbc1a67f4cefae6b619c47e4e515f
-#   docling-core 2.103.1 @ 25aaaf4af1c0f2a620716d7d483a34c820133e0e
-#   docling-ibm-models 4.0.4 @ a14d633bc9e80a985dab5d6aad686dace72488ba
-#   docling-parse 7.22.4 @ f74438433a1905736df7b2cb9a8b571e296483ac
+#   opendataloader-pdf 2.5.24 @ 3f3e6144cebb563732a5aee4432e98563390ef8d
+# Docling backend commits (same stack as the re-pinned docling row):
+#   docling 2.155.0 @ 4335cd36b13d927a3d3bc71d6b08e351251e6ff4
+#   docling-core 2.108.0 @ 5b767924cced614163e893d87612f4f674fc99d6
+#   docling-ibm-models 4.0.5 @ 57007cf73aee7b0f923889bc8ab208aef74c66e7
+#   docling-parse 7.28.0 @ 2c1d10652dc294a3028aedc45c96b92c7265dd9d
 # Models:
 #   Heron layout @ 8f39ad3c0b4c58e9c2d2c84a38465abf757272d8 (Apache-2.0 card)
-#   TableFormer-accurate assets (docling-models v2.3.0)
-#     @ fc0f2d45e2218ea24bce5045f58a389aed16dc23
+#   TableFormer-accurate assets (docling-models snapshot
+#     @ 2199320848bb9a8a519d22e4b528185a4f9a6f64; file bytes identical to fc0f2d45)
 #     (card lists CDLA-Permissive-2.0 and Apache-2.0 without per-file
 #     assignment; quoted, not inferred)
 #   EasyOCR 1.7.2 detection/recognition weights per their cards
 #     (terms in THIRD_PARTY_NOTICES.md; formula/picture enrichment and
 #     heading hierarchy off in the as-run)
-opendataloader-pdf==2.5.14
-docling==2.141.0
-docling-core==2.103.1
-docling-ibm-models==4.0.4
-docling-parse==7.22.4
+opendataloader-pdf==2.5.24
+docling==2.155.0
+docling-core==2.108.0
+docling-ibm-models==4.0.5
+docling-parse==7.28.0
 easyocr==1.7.2
 torch==2.14.1+cpu

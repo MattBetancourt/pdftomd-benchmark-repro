@@ -1,7 +1,8 @@
-# Scored exacts for the Liteparse row (plan sec 4):
-# liteparse 2.16.0, tag python-v2.16.0, commit 9f17a9d979a82eaeae5ab9e8f23fb160ed5d1b8e,
-# scored on Python 3.12.10, local Windows 11 CPU.
-# Transcribed from current-runs/liteparse/dependencies-freeze.txt (single-pin freeze:
-# Rust core + PyO3 bindings + bundled PDFium chromium/8058 ship in the wheel).
-# No models; text-layer rules; OCR off.
-liteparse==2.16.0
+# Re-pinned exacts for the Liteparse row (2026-12-01 re-pin):
+# liteparse 2.21.5, tag python-v2.21.5, commit 0c42cb4c658aecc11ebc3070478702cc1d4779c7,
+# scored on Python 3.12.10, Kaggle Linux CPU.
+# Single-pin freeze (unchanged shape): Rust core + PyO3 bindings + bundled
+# PDFium chromium/8172 ship in the wheel (was chromium/8058 at 2.16.0).
+# No models; text-layer rules; OCR off. OCRia-nano-1 is an explicit
+# models.pull download and is never pulled for this OCR-off row.
+liteparse==2.21.5
