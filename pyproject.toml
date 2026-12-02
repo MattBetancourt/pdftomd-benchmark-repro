@@ -1,0 +1,9 @@
+# Tooling configuration only (not a PyPI package; each benchmark runner uses
+# its own isolated lockfile under pins/locks/).
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F"]
+ignore = ["E501", "E402"]

@@ -2,7 +2,7 @@
 """Reproducible OpenDataLoader 200-document quality benchmark runner.
 
 Requires the full 200-PDF corpus unless ``--limit`` explicitly selects a smoke run.
-Extracts the corpus with the installed ``pdftomd`` release wheel,
+Extracts the corpus with the installed ``pypdftomd`` release wheel,
 scores the predictions with the bench's own ``evaluator`` module (no
 reimplemented metrics) and writes a results JSON that records the full
 configuration next to the scores, so runs are comparable.
@@ -22,9 +22,9 @@ Before scoring, corpus, evaluator, and reference digests are verified against
 
 Usage:
   python scripts/bootstrap_corpus.py
-  python scripts/benchmark_pdftomd.py
-  python scripts/benchmark_pdftomd.py --limit 5
-  python scripts/benchmark_pdftomd.py --compare previous/results.json
+  python runners/pypdftomd.py
+  python runners/pypdftomd.py --limit 5
+  python runners/pypdftomd.py --compare previous/results.json
 """
 
 from __future__ import annotations
@@ -49,14 +49,15 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import Any, TypedDict
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+_SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = _SCRIPT_DIR.parent
 
 BENCH_ROOT_ENV = "OPENDATALOADER_BENCH_ROOT"
 EVAL_DEPS_ENV = "OPENDATALOADER_EVALUATOR_DEPS"
 # Every cache env var the extractor reads (only the cache dir). Recorded in
 # results.json as ``cache_env_vars_cleared`` but excluded from config
 # comparability (see NON_MATERIAL_CONFIG_KEYS).
-CACHE_ENV_VARS = ("PDFTOMD_CACHE_DIR",)
+CACHE_ENV_VARS = ("PYPDFTOMD_CACHE_DIR",)
 # Config keys that describe the run, not extraction behaviour. Runs that differ
 # only in these stay comparable: ``name`` labels the output directory, and the
 # cleared-env-var list is runner hygiene whose effect (cache on/off) is
@@ -128,11 +129,25 @@ def source_file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+@contextmanager
+def _without_script_dir_on_sys_path() -> Iterator[None]:
+    """Prevent runners/pypdftomd.py from shadowing the installed pypdftomd package."""
+    orig = list(sys.path)
+    sys.path[:] = [
+        p for p in sys.path if Path(p or ".").resolve() != _SCRIPT_DIR
+    ]
+    try:
+        yield
+    finally:
+        sys.path[:] = orig
+
+
 def extractor_sha256() -> str:
-    """Fingerprint the installed pdftomd package, independent of line endings."""
-    spec = importlib.util.find_spec("pdftomd")
+    """Fingerprint the installed pypdftomd package, independent of line endings."""
+    with _without_script_dir_on_sys_path():
+        spec = importlib.util.find_spec("pypdftomd")
     if spec is None or spec.origin is None:
-        raise RuntimeError("pdftomd is not installed")
+        raise RuntimeError("pypdftomd is not installed")
     pkg_dir = Path(spec.origin).resolve().parent
     return hashlib.sha256(
         json.dumps(
@@ -157,7 +172,8 @@ class OCRRuntimeProvenance(TypedDict):
 
 def ocr_runtime_provenance() -> OCRRuntimeProvenance:
     """Inspect the default Tesseract backend using the loaded extractor's resolver."""
-    tesseract = importlib.import_module("pdftomd.tesseract")
+    with _without_script_dir_on_sys_path():
+        tesseract = importlib.import_module("pypdftomd.tesseract")
     available, _ = tesseract.probe_ocr_backend("tesseract")
     try:
         wrapper_version = importlib.metadata.version("pytesseract")
@@ -698,7 +714,7 @@ def format_comparison(cmp: dict[str, Any]) -> str:
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run pdftomd against the opendataloader-bench corpus and score it "
+        description="Run pypdftomd against the opendataloader-bench corpus and score it "
         "with the bench evaluator. Defaults reproduce the locked benchmark config."
     )
     p.add_argument(
@@ -748,7 +764,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument(
         "--name",
         default=None,
-        help="Prediction/run label (default: pdftomd[_plain]).",
+        help="Prediction/run label (default: pypdftomd[_plain]).",
     )
     p.add_argument(
         "--output-dir",
@@ -847,7 +863,7 @@ def run_benchmark(args: argparse.Namespace) -> int:
 
     limited = args.limit is not None
     name = args.name or (
-        "pdftomd" if args.page_breaks else "pdftomd_plain"
+        "pypdftomd" if args.page_breaks else "pypdftomd_plain"
     )
     output_dir = (args.output_dir or bench_root / "prediction" / name).resolve()
     if limited:
@@ -910,8 +926,9 @@ def _run_benchmark_execution(
         os.environ.pop(key, None)
 
     try:
-        extractor = importlib.import_module("pdftomd")
-        core = importlib.import_module("pdftomd.core")
+        with _without_script_dir_on_sys_path():
+            extractor = importlib.import_module("pypdftomd")
+            core = importlib.import_module("pypdftomd.core")
         evaluator = import_evaluator(
             bench_root, find_evaluator_deps(args.evaluator_deps)
         )

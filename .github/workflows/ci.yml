@@ -28,38 +28,37 @@ jobs:
           python-version: '3.12.10'
           enable-cache: false
 
-      # Lint gate: every script and test must compile. (Style beyond syntax is
-      # enforced in the source tree the runners are ported from.)
       - name: Compile all scripts, runners, and tests
         run: uv run --no-project --python 3.12.10 python -m compileall -q scripts runners tests
 
-      # Synthetic fixtures only: no corpus clone, no models, no Java.
-      - name: Run bootstrap and no-PDF guard tests
-        run: uv run --no-project --python 3.12.10 python -m unittest tests.test_bootstrap tests.test_no_pdfs -v
+      - name: Lint with ruff
+        run: uvx ruff check
 
       # Every entry point must expose its CLI without installed models.
-      - name: Validate runner CLIs without models
+      - name: Validate runner and script CLIs without models
         run: |
-          uv run --no-project --python 3.12.10 python scripts/benchmark_pdftomd.py --help
-          uv run --no-project --python 3.12.10 python scripts/bootstrap_corpus.py --help
-          uv run --no-project --python 3.12.10 python scripts/verify_pins.py --help
+          uv run --no-project --python 3.12.10 python runners/pypdftomd.py --help
           uv run --no-project --python 3.12.10 python runners/docling.py --help
           uv run --no-project --python 3.12.10 python runners/liteparse.py --help
           uv run --no-project --python 3.12.10 python runners/odl_plain.py --help
           uv run --no-project --python 3.12.10 python runners/odl_hybrid.py --help
           uv run --no-project --python 3.12.10 python runners/pdf_inspector.py --help
+          uv run --no-project --python 3.12.10 python scripts/bootstrap_corpus.py --help
+          uv run --no-project --python 3.12.10 python scripts/verify_pins.py --help
 
       # Install the scored Python environment (packages only: no models, no
-      # Java, no corpus) into an explicit venv so --check-env below is a
-      # genuine verification. (uv run --no-project uses an ephemeral
-      # environment, so packages must live in a persistent venv.)
+      # Java, no corpus) into an explicit venv so --check-env and the full
+      # unit suite run against the real pypdftomd v0.4.0 wheel.
       - name: Install scored packages
         run: |
           uv venv --python 3.12.10 .venv-ci
           uv pip install --python .venv-ci/bin/python \
-            https://github.com/MattBetancourt/PDFtoMD/releases/download/v0.3.51/pdftomd-0.3.51-py3-none-any.whl \
-            "pymupdf==2.2" "Pillow==12.2.0" "pypdf==6.12.1" "pdfminer.six==20251230" \
+            https://github.com/MattBetancourt/pypdftomd/releases/download/v0.4.0/pypdftomd-0.4.0-py3-none-any.whl \
+            "pymupdf==2.2" "Pillow==13.0.0" "pypdf==6.21.4" "pdfminer.six==20251230" \
             "rapidfuzz==3.14.6" "apted==1.0.3" "lxml==6.1.3" "beautifulsoup4==4.15.0"
 
       - name: Verify environment pins without models
         run: .venv-ci/bin/python scripts/verify_pins.py --check-env
+
+      - name: Run full synthetic unit test suite
+        run: .venv-ci/bin/python -m unittest discover -s tests -v

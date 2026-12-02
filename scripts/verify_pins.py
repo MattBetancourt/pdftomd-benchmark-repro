@@ -2,7 +2,7 @@
 """Fail-fast pin verification for the benchmark reproduction (plan secs. 4-5).
 
 Default mode verifies the installed environment against ``pins/expected.json``
-(Python version, ``pdftomd`` release, runtime + evaluator dependency versions,
+(Python version, ``pypdftomd`` release, runtime + evaluator dependency versions,
 release-wheel bytes when a local wheel file is present) and the bench checkout
 against the pinned digests (bench commit, per-file corpus hashes, evaluator and
 reference SHA-256). ``--check-env`` runs the environment checks only, so CI can
@@ -68,7 +68,7 @@ METRIC_MAP = {
 
 #: Runner output-name normalizations (-> expected.json scores keys).
 ENGINE_ALIASES = {
-    "pdftomd_plain": "pdftomd",  # locked config runs with page_breaks=False
+    "pypdftomd_plain": "pypdftomd",  # locked config runs with page_breaks=False
 }
 
 
@@ -282,17 +282,17 @@ def find_wheel(repo_root: Path, filename: str) -> Path | None:
 def check_release(
     expected: dict[str, Any], wheel_path: Path | None
 ) -> tuple[list[str], list[str]]:
-    """Release checks: installed ``pdftomd`` version + wheel bytes if present."""
+    """Release checks: installed ``pypdftomd`` version + wheel bytes if present."""
     problems: list[str] = []
     notices: list[str] = []
     extractor = expected.get("extractor", {})
     release = str(extractor.get("release", ""))
     want_version = release[1:] if release.startswith("v") else release
-    installed = installed_versions(["pdftomd"])["pdftomd"]
+    installed = installed_versions(["pypdftomd"])["pypdftomd"]
     if installed is None:
-        problems.append(f"pdftomd not installed (expected release {release})")
+        problems.append(f"pypdftomd not installed (expected release {release})")
     elif want_version and installed != want_version:
-        problems.append(f"pdftomd=={installed}, expected {want_version}")
+        problems.append(f"pypdftomd=={installed}, expected {want_version}")
     wheel = extractor.get("wheel", {})
     if wheel_path is not None:
         digest = hashlib.sha256()

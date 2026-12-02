@@ -125,7 +125,7 @@ SEP_PATTERN = re.compile(r"^\s*\|[\s:]*-+[\s:]*\|", re.MULTILINE)
 
 
 # --------------------------------------------------------------------------- #
-# Bench-root / corpus / digests (same rules as the ported pdftomd runner)
+# Bench-root / corpus / digests (same rules as the pypdftomd runner)
 # --------------------------------------------------------------------------- #
 
 
