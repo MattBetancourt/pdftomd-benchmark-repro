@@ -53,9 +53,21 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-import benchmark_pdftomd as base
+
+def _load_base() -> Any:
+    """Load shared bench-root, provenance, and scoring helpers."""
+    path = REPO_ROOT / "runners" / "pypdftomd.py"
+    spec = importlib.util.spec_from_file_location("_pypdftomd_runner", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"shared runner helpers missing: {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("_pypdftomd_runner", module)
+    spec.loader.exec_module(module)
+    return module
+
+
+base = _load_base()
 
 RUNNER_NAME = "docling"
 

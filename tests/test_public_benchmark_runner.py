@@ -14,7 +14,7 @@ from tests.benchmark_fixture_sources import EVALUATOR_SOURCE
 from tests.pdf_fixtures import write_pdf
 
 _REPO = Path(__file__).resolve().parents[1]
-_RUNNER = _REPO / "scripts" / "benchmark_pdftomd.py"
+_RUNNER = _REPO / "runners" / "pypdftomd.py"
 _METRICS = ("overall", "nid", "nid_s", "teds", "teds_s", "mhs", "mhs_s")
 # The fixture evaluator's per-document modes: base + slope * document number.
 _SPREAD = {

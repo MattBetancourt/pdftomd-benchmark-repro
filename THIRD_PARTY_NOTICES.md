@@ -26,33 +26,37 @@ are never redistributed from this repository.
   [upstage/dp-bench](https://huggingface.co/datasets/upstage/dp-bench). The
   DP-Bench MIT terms apply alongside the bench Apache-2.0 attribution.
 
-## Peer engine code
+## Engine code
 
-Each peer runner reinstalls its pinned release at reproduction time; no engine
-code is vendored here.
+Each runner installs its pinned release at reproduction time; no engine code is
+vendored here.
 
-- **Docling 2.141.0** (commit
-  `4f00195b8dadbc1a67f4cefae6b619c47e4e515f`): MIT code in all four pinned
-  repositories (docling, docling-core, docling-ibm-models, docling-parse).
+- **pypdftomd 0.4.0** (commit
+  `55389a227b10d2f5f09dff1a7db35bdd1b1959ce`): AGPL-3.0-or-later.
+  Source: [MattBetancourt/pypdftomd at
+  55389a22…](https://github.com/MattBetancourt/pypdftomd/tree/55389a227b10d2f5f09dff1a7db35bdd1b1959ce).
+- **Docling 2.155.0** (commit
+  `4335cd36b13d927a3d3bc71d6b08e351251e6ff4`): MIT code in all four pinned
+  repositories (docling 2.155.0, docling-core 2.108.0, docling-ibm-models 4.0.5,
+  docling-parse 7.28.0).
   Source: [docling-project/docling at
-  4f00195b…](https://github.com/docling-project/docling/tree/4f00195b8dadbc1a67f4cefae6b619c47e4e515f).
-- **Liteparse 2.16.0** (commit
-  `9f17a9d979a82eaeae5ab9e8f23fb160ed5d1b8e`): Apache-2.0
-  ([Cargo.toml](https://github.com/run-llama/liteparse/blob/9f17a9d979a82eaeae5ab9e8f23fb160ed5d1b8e/Cargo.toml#L14),
-  [LICENSE](https://github.com/run-llama/liteparse/blob/9f17a9d979a82eaeae5ab9e8f23fb160ed5d1b8e/LICENSE#L1)).
-- **OpenDataLoader 2.5.14** (commit
-  `215e80f11b23ac55feb8a91a754244ad78dc3069`): Apache-2.0
-  ([LICENSE](https://github.com/opendataloader-project/opendataloader-pdf/blob/215e80f11b23ac55feb8a91a754244ad78dc3069/LICENSE#L1-L15)).
-  - The veraPDF `wcag-algorithms` component is dual-licensed
-    GPL-3.0-or-later OR MPL-2.0-or-later ([library license
-    declaration](https://github.com/veraPDF/veraPDF-wcag-algs/blob/4bd8797abdf3020497b645312a2c8b2bfd25abcd/src/main/java/org/verapdf/wcag/algorithms/semanticalgorithms/consumers/LinesPreprocessingConsumer.java#L1-L19)),
-    distributed by ODL under MPL-2.0 ([ODL third-party
-    list](https://github.com/opendataloader-project/opendataloader-pdf/blob/215e80f11b23ac55feb8a91a754244ad78dc3069/THIRD_PARTY/THIRD_PARTY_LICENSES.md#L1-L5)).
-- **pdf-inspector 1.25.2** (commit
-  `ef52f77850b29189048797a48b24862251f54fe7`): MIT
-  ([LICENSE](https://github.com/firecrawl/pdf-inspector/blob/ef52f77850b29189048797a48b24862251f54fe7/LICENSE#L1-L21)).
+  4335cd36…](https://github.com/docling-project/docling/tree/4335cd36b13d927a3d3bc71d6b08e351251e6ff4).
+- **Liteparse 2.21.5** (tag `python-v2.21.5`, commit
+  `0c42cb4c658aecc11ebc3070478702cc1d4779c7`): Apache-2.0
+  ([Cargo.toml](https://github.com/run-llama/liteparse/blob/0c42cb4c658aecc11ebc3070478702cc1d4779c7/Cargo.toml),
+  [LICENSE](https://github.com/run-llama/liteparse/blob/0c42cb4c658aecc11ebc3070478702cc1d4779c7/LICENSE)).
+- **OpenDataLoader 2.5.24** (commit
+  `3f3e6144cebb563732a5aee4432e98563390ef8d`): Apache-2.0
+  ([LICENSE](https://github.com/opendataloader-project/opendataloader-pdf/blob/3f3e6144cebb563732a5aee4432e98563390ef8d/LICENSE)).
+  - The veraPDF `wcag-algorithms` component (1.31.49) is dual-licensed
+    GPL-3.0-or-later OR MPL-2.0-or-later, distributed by ODL under MPL-2.0
+    ([ODL third-party
+    list](https://github.com/opendataloader-project/opendataloader-pdf/blob/3f3e6144cebb563732a5aee4432e98563390ef8d/THIRD_PARTY/THIRD_PARTY_LICENSES.md)).
+- **pdf-inspector 1.27.0** (commit
+  `2e490045545f842167f2af52331ef55ab77b9819`): MIT
+  ([LICENSE](https://github.com/firecrawl/pdf-inspector/blob/2e490045545f842167f2af52331ef55ab77b9819/LICENSE)).
   Its bundled Adobe CMap data carries its own permissive notice ([CMap
-  license](https://github.com/firecrawl/pdf-inspector/blob/ef52f77850b29189048797a48b24862251f54fe7/external/bcmaps/LICENSE#L1-L36)).
+  license](https://github.com/firecrawl/pdf-inspector/blob/2e490045545f842167f2af52331ef55ab77b9819/external/bcmaps/LICENSE)).
 
 ## Model weights
 
@@ -61,11 +65,12 @@ Model-weight terms are separate from engine code licenses.
 - **Heron layout detector** (executed revision
   `8f39ad3c0b4c58e9c2d2c84a38465abf757272d8`): Apache-2.0 model card at the
   executed revision ([card](https://huggingface.co/docling-project/docling-layout-heron/blob/8f39ad3c0b4c58e9c2d2c84a38465abf757272d8/README.md)).
-- **TableFormer accurate assets** (`docling-models` v2.3.0, revision
-  `fc0f2d45e2218ea24bce5045f58a389aed16dc23`): "The TableFormer repository
-  card lists CDLA-Permissive-2.0 and Apache-2.0 without assigning each file."
-  No per-file weight license is inferred here; consult the card
-  ([card](https://huggingface.co/docling-project/docling-models/blob/fc0f2d45e2218ea24bce5045f58a389aed16dc23/README.md)).
+- **TableFormer accurate assets** (`docling-models` snapshot
+  `2199320848bb9a8a519d22e4b528185a4f9a6f64`, weight bytes identical to
+  `v2.3.0` / `fc0f2d45e2218ea24bce5045f58a389aed16dc23`): "The TableFormer
+  repository card lists CDLA-Permissive-2.0 and Apache-2.0 without assigning
+  each file." No per-file weight license is inferred here; consult the card
+  ([card](https://huggingface.co/docling-project/docling-models/blob/2199320848bb9a8a519d22e4b528185a4f9a6f64/README.md)).
 - **EasyOCR 1.7.2 detection and recognition weights** (ODL hybrid backend
   only): terms are per their model cards; weight license details were not
   independently reviewed here. Upstream:

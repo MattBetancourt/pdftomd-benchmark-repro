@@ -1,6 +1,5 @@
 # Hybrid server runtime + EasyOCR transitive closure (2026-12-01 re-pin, never latest).
-# Consumed only by the odl_hybrid smoke row (see ROWS in
-# benchmark-repro/kaggle-smoke/pkg/pte_smoke_job.py); layer AFTER docling.txt
+# Consumed only by the odl_hybrid row; layer AFTER docling.txt
 # (full freeze) and odl-hybrid-models.txt (engine + easyocr==1.7.2).
 #
 # Server deps: floor of the opendataloader-pdf 2.5.24 [hybrid] extra

@@ -805,20 +805,20 @@
     }
   },
   "extractor": {
-    "release": "v0.3.51",
-    "tag_commit": "27a683ef2fd36b02964a8eab49d5b757d3fd90a3",
+    "release": "v0.4.0",
+    "tag_commit": "55389a227b10d2f5f09dff1a7db35bdd1b1959ce",
     "wheel": {
-      "file": "pdftomd-0.3.51-py3-none-any.whl",
-      "sha256": "04a0c79b50dde3e4359d1099298136142dc2f7aaf193cb1cdca1d115430765fc"
+      "file": "pypdftomd-0.4.0-py3-none-any.whl",
+      "sha256": "b1310fd688deb31307d3ecf252301627edc26ed00d0c243b60b3b3fb705c0031"
     },
     "sdist": {
-      "file": "pdftomd-0.3.51.tar.gz",
-      "sha256": "efe7a0b449c64b8670f43cad26c3dda800b8a6093304f1620235aeb51df51ce8"
+      "file": "pypdftomd-0.4.0.tar.gz",
+      "sha256": "5636c7b8e1b5fc26a14e8ba3c7a9ccd33f3b4d957315fc0fcf1966b9c6db7e01"
     },
     "runtime_deps": {
       "pymupdf": "2.2",
-      "Pillow": "12.2.0",
-      "pypdf": "6.12.1",
+      "Pillow": "13.0.0",
+      "pypdf": "6.21.4",
       "pdfminer.six": "20251230"
     },
     "config": {
@@ -837,7 +837,7 @@
   },
   "python": "3.12.10",
   "scores": {
-    "pdftomd": {
+    "pypdftomd": {
       "overall": 0.901592,
       "nid": 0.926264,
       "nid_s": 0.927932,

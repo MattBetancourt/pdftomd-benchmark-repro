@@ -44,13 +44,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _load_base() -> Any:
-    """Load the ported runner's shared helpers (bench-root/provenance/scoring)."""
-    path = REPO_ROOT / "scripts" / "benchmark_pdftomd.py"
-    spec = importlib.util.spec_from_file_location("benchmark_pdftomd", path)
+    """Load the pypdftomd runner's shared helpers (bench-root/provenance/scoring)."""
+    path = REPO_ROOT / "runners" / "pypdftomd.py"
+    spec = importlib.util.spec_from_file_location("_pypdftomd_runner", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"shared runner helpers missing: {path}")
     module = importlib.util.module_from_spec(spec)
-    sys.modules.setdefault("benchmark_pdftomd", module)
+    sys.modules.setdefault("_pypdftomd_runner", module)
     spec.loader.exec_module(module)
     return module
 

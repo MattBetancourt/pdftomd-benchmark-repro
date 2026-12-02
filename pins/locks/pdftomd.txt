@@ -1,6 +1,0 @@
-# Scored exacts for the PDFtoMD row (plan sec 4, sec 8.2):
-# pdftomd v0.3.51 tag 27a683e pyproject, scored on Python 3.12.10.
-pymupdf==2.2
-Pillow==12.2.0
-pypdf==6.12.1
-pdfminer.six==20251230

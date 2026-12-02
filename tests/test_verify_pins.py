@@ -55,7 +55,7 @@ class ScoreGateTests(unittest.TestCase):
                 "odl_hybrid",
                 "odl_plain",
                 "pdf_inspector",
-                "pdftomd",
+                "pypdftomd",
             ],
         )
         for pins in PINS["scores"].values():
@@ -118,7 +118,7 @@ class ScoreGateTests(unittest.TestCase):
             extra = out / "marker"
             extra.mkdir()
             (extra / "results.json").write_text(
-                json.dumps(synthetic_results("marker", PINS["scores"]["pdftomd"]))
+                json.dumps(synthetic_results("marker", PINS["scores"]["pypdftomd"]))
             )
             problems, _ = vp.check_scores(out, PINS)
         self.assertEqual(len(problems), 1)
@@ -151,9 +151,9 @@ class HybridGateTests(unittest.TestCase):
 class EngineIdentityTests(unittest.TestCase):
     def test_alias_and_hyphen_normalization(self) -> None:
         engine, problems = vp.identify_engine(
-            {"config": {"name": "pdftomd_plain"}}, "pdftomd"
+            {"config": {"name": "pypdftomd_plain"}}, "pypdftomd"
         )
-        self.assertEqual((engine, problems), ("pdftomd", []))
+        self.assertEqual((engine, problems), ("pypdftomd", []))
         engine, problems = vp.identify_engine({}, "pdf-inspector")
         self.assertEqual((engine, problems), ("pdf_inspector", []))
 

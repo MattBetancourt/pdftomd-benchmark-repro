@@ -13,8 +13,8 @@ score-matrix ``:60-61``)::
 
 Text-layer rules on PDFium (``chromium/8172`` bundled in the wheel); OCR off;
 no models. All other settings are package defaults. Bench-root resolution,
-corpus selection, provenance, and scoring helpers are reused from the ported
-``benchmark_pdftomd`` runner; only the extractor and peer env record are
+corpus selection, provenance, and scoring helpers are reused from the
+``runners/pypdftomd.py`` runner; only the extractor and peer env record are
 liteparse-specific.
 
 Writes predictions to ``<out>/markdown/<id>.md`` and ``results.json`` to
@@ -39,19 +39,23 @@ from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
 
-# Reuse the ported runner's bench-root, provenance, and scoring helpers.
-# This file lives at benchmark-repro/runners/; the ported runner is the
-# sibling benchmark-repro/scripts/benchmark_pdftomd.py in staging.
+# Reuse the pypdftomd runner's bench-root, provenance, and scoring helpers
+# without shadowing the installed ``pypdftomd`` package in ``sys.modules``.
 _RUNNERS_DIR = Path(__file__).resolve().parent
-_PORTED_RUNNER = _RUNNERS_DIR.parent / "scripts" / "benchmark_pdftomd.py"
-if _PORTED_RUNNER.is_file() and str(_PORTED_RUNNER.parent) not in sys.path:
-    sys.path.insert(0, str(_PORTED_RUNNER.parent))
-try:
-    import benchmark_pdftomd as _port  # type: ignore[import-not-found]
-except ImportError as exc:  # pragma: no cover - staging layout guard
-    raise SystemExit(
-        f"Cannot import the ported runner from {_PORTED_RUNNER.parent}: {exc}"
-    ) from exc
+_PORTED_RUNNER = _RUNNERS_DIR / "pypdftomd.py"
+
+
+def _load_port() -> Any:
+    spec = importlib.util.spec_from_file_location("_pypdftomd_runner", _PORTED_RUNNER)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"Cannot load shared runner helpers from {_PORTED_RUNNER}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("_pypdftomd_runner", module)
+    spec.loader.exec_module(module)
+    return module
+
+
+_port = _load_port()
 
 ENGINE = "liteparse"
 ENGINE_VERSION = "2.21.5"
